@@ -480,6 +480,7 @@ function runDuo(cv, hands, withHeart) {
   function frame(now) {
     if (!alive) return;
     const k = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) { raf = requestAnimationFrame(frame); return; }          // canvas hidden for now: wait instead of drawing with a zero size
     if (w && cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h);
     const t = (now - t0) / 1000;
@@ -523,7 +524,13 @@ const videoParam = new URLSearchParams(location.search).get('video');           
 if (videoParam && /^[\w.-]+\.mp4$/.test(videoParam)) CONTENT.video = videoParam;
 if (CONTENT.video) {
   const v = $('#vid');
-  v.addEventListener('loadedmetadata', () => { videoOK = true; }, { once: true });
+  v.addEventListener('loadedmetadata', () => {
+    videoOK = true;
+    if (current === 'ending' && !watched) {                 // slow connection: the video info arrived after she reached the last screen -> show the gift now
+      $('#gift').hidden = false; $('#duo2').hidden = true; $('#ethanks').hidden = true; if (stopDuo2) { stopDuo2(); stopDuo2 = null; }
+      $('#emsg').textContent = CONTENT.ending.text; $('#emsg').classList.remove('final');
+    }
+  }, { once: true });
   v.addEventListener('error', () => { v.removeAttribute('src'); }, { once: true });
   v.src = CONTENT.video;
 }
