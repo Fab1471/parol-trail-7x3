@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1030">
+<title>Happy 21st, Kathlyn</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- shared SVG gradient used by lit lanterns and lit stars -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a6e"/></linearGradient>
+</defs></svg>
+<div id="sky"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <section id="intro" class="on" tabindex="-1">
+    <h1>Happy 21st,<br>Kathlyn</h1>
+    <p>I made you a little something: a short trip through our past, through you, and through what's coming next.</p>
+    <button class="btn" id="start">Begin</button>
+  </section>
+
+  <!-- ACT 1: the past, 7 lanterns -->
+  <section id="act1" tabindex="-1" aria-label="Act 1: our past">
+    <div class="progress"><small id="count1"></small><div class="track"><div class="bar" id="bar1"></div></div></div>
+    <div class="grid" id="grid1"></div>
+    <p class="hint-line">Tap a lantern to light it</p>
+  </section>
+
+  <section id="interlude" tabindex="-1">
+    <h2 class="big" id="ih"></h2>
+    <p id="imsg"></p>
+    <button class="btn" id="toAct2">Continue ▶</button>
+  </section>
+
+  <!-- shown only if she uses "Skip" in Act 2, so she still reads the 7 cards -->
+  <section id="skip2" tabindex="-1" aria-label="Things that make you you">
+    <h2 class="big">Things that make you <em>you</em></h2>
+    <ul class="list" id="list2"></ul>
+    <button class="btn" id="toAct3">Continue ▶</button>
+  </section>
+
+  <!-- ACT 3: the future, 7 stars over the two of us -->
+  <section id="act3" tabindex="-1" aria-label="Act 3: what's coming">
+    <div class="progress"><small id="count3"></small><div class="track"><div class="bar" id="bar3"></div></div></div>
+    <div class="sky3" id="sky3"></div>
+    <canvas id="duo" aria-label="Kathlyn and Fabri standing side by side" role="img"></canvas>
+    <p class="hint-line">Tap a star to open it</p>
+  </section>
+
+  <section id="finale" tabindex="-1">
+    <h2 class="big" id="fh"></h2>
+    <p id="fmsg"></p>
+    <p class="sign" id="fsign"></p>
+    <!-- "Continue" goes to the last screen -->
+    <button class="btn" id="again">Continue ▶</button>
+  </section>
+
+  <!-- last screen: a closing message (and the gift that opens the video) -->
+  <section id="ending" tabindex="-1" aria-label="The end">
+    <h2 class="end-title" id="eh"></h2>
+    <div class="end-name" id="en"></div>
+    <p class="end-love" id="emsg"></p>
+    <!-- final version (after the video, or when there is no video): the two of us holding hands + a thank-you line -->
+    <canvas class="duo2" id="duo2" role="img" aria-label="Kathlyn and Fabri holding hands" hidden></canvas>
+    <p class="end-thanks" id="ethanks" hidden></p>
+    <!-- first visit: the gift appears only if birthday.mp4 exists -->
+    <button class="gift" id="gift" aria-label="Open your gift: a short video" hidden>🎁</button>
+  </section>
+
+  <!-- shown on phones held upright, right before the video -->
+  <section id="rotate" tabindex="-1" aria-label="Get ready for the video">
+    <div class="phone" aria-hidden="true"></div>
+    <p>Turn your phone sideways</p>
+    <button class="btn" id="playVid">Play ▶</button>
+  </section>
+
+  <!-- optional video screen: only reachable if birthday.mp4 exists next to this file -->
+  <section id="video" tabindex="-1" aria-label="A video for you">
+    <video id="vid" controls playsinline preload="metadata" aria-label="A birthday video for you"></video>
+  </section>
+</main>
+
+<!-- ACT 2: full-screen walking game (outside <main> so it can use the whole screen) -->
+<section id="act2" tabindex="-1" aria-label="Act 2: a walk through the things you love">
+  <div class="stage" id="stage">
+    <canvas id="game" role="img" aria-label="Kathlyn walks and collects seven glowing items"></canvas>
+    <div class="hud">
+      <span class="pill" id="count2" aria-live="polite"></span>
+      <button class="skip" id="skip" hidden>Having trouble? Skip ▶</button>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </div>
+  <div class="pad" id="pad">
+    <div class="pad-l">
+      <button class="ctl" data-key="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 6 12l10 8z"/></svg></button>
+      <button class="ctl" data-key="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l10 8-10 8z"/></svg></button>
+    </div>
+    <button class="ctl jump" data-key="jump" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2.5H4zM12 8l8 9h-5v4H9v-4H4z"/></svg></button>
+  </div>
+</section>
+
+<audio id="bgmCalm" src="music-calm.mp3" loop preload="auto"></audio>
+<audio id="bgmGame" src="music.mp3" loop preload="auto"></audio>
+<button id="vback" class="vback" aria-label="Back to the last screen" hidden>✕</button>
+<button id="mute" class="mute" aria-label="Turn music off" hidden>♪</button>
+
+<div class="wrap" id="card" role="dialog" aria-modal="true" aria-labelledby="kicker" aria-describedby="ctext">
+  <div class="card">
+    <div id="cicon" aria-hidden="true"></div>
+    <div id="cbadge" class="sixseven" aria-hidden="true" hidden><span>6</span><span>7</span></div>
+    <div id="kicker"></div>
+    <h2 id="ctitle"></h2>
+    <p id="ctext"></p>
+    <button class="btn" id="next">Continue</button>
+  </div>
+</div>
+
+<script>
+/* ===================== EDIT HERE: all the words live in this block ===================== */
+const CONTENT = {
+  name: "Kathlyn",
+  from: "Fabri",
+
+  // ACT 1 - the past (7 lanterns). Format: kicker / title / text
+  act1: [
+    { kicker: "Oct 11, 2024", title: "A hello",
+      text: "It started with a simple message. I had no idea how much it would come to mean to me." },
+    { kicker: "February 4, 2025", title: "We made it official",
+      text: "The day we said it out loud: you and me." },
+    { kicker: "April 2025", title: "Our first date",
+      text: "You had Jollibee, I had Domino's, and a video call put us at the same table. Two cities, one dinner. Let's do more of these." },
+    { kicker: "May 2025", title: "Our second date",
+      text: "Greenwich on your side, Subway on mine. Some people nearby kept bothering me, and talking to you was the best part of that night." },
+    { kicker: "Every day", title: "11 hours apart",
+      text: "When you wake up, it's still the evening before for me. I still mix up our time zones, but never who I'm thinking of." },
+    { kicker: "Your words", title: "Brave, selfless, thoughtful",
+      text: "Those were the three words you chose for yourself. I couldn't have picked better ones." },
+    { kicker: "December 5", title: "Twenty-one",
+      text: "Today you turn 21. I wish I could be there with you, so I'm lighting a few lanterns from the other side of the world." }
+  ],
+
+  interlude: {
+    title: "Malipayong Adlawng Natawhan, Kathlyn!",
+    text: "That was our past. Now, a little walk through the things that make you, you."
+  },
+
+  // ACT 2 - "her" (7 items in the walking game). Order = order in the level.
+  act2: [
+    { emoji: "🍗", label: "Food",         text: "You'll eat anything edible (just not too sweet). First rule of every date: food." },
+    { emoji: "🎤", label: "Your voice",   text: "You love to sing and dance. One day I want to hear you live, not through a speaker." },
+    { emoji: "🏸", label: "Badminton",    text: "Always moving! One day I'll lose a match to you in person." },
+    { emoji: "👒", label: "One Piece",    text: "Some people sail across the world for a dream. I'll take a plane, to get to you." },
+    { emoji: "🎠", label: "Playgrounds",  text: "You love slides and swings. When I arrive, you're taking me to one." },
+    { emoji: "🌙", label: "Night walks",  text: "You love exploring new places at night. I want to explore Butuan with you." },
+    { emoji: "🌅", label: "Mornings",     badge: true, text: "You wake up at 6 or 7 even when you sleep late. Morning person, I'll keep up (coffee required)." }
+  ],
+
+  // ACT 3 - the future (7 stars). Format: kicker / title / text
+  act3: [
+    { kicker: "Your dream", title: "A business of your own",
+      text: "You told me you're passionate about having a business. I believe in you." },
+    { kicker: "2027", title: "The flight",
+      text: "Varginha → São Paulo → […] → Manila → Butuan. I'm coming." },
+    { kicker: "July 2027", title: "Finally",
+      text: "The day the screen between us goes away. Get ready for a very long hug." },
+    { kicker: "Our first real date", title: "Same table",
+      text: "Jollibee and Greenwich, this time at the same table." },
+    { kicker: "2028", title: "Your graduation",
+      text: "I know how hard you're working. I'll be cheering for you, loudly." },
+    { kicker: "What comes next", title: "Together",
+      text: "Whatever we choose, we choose it together, one step at a time." },
+    { kicker: "Always", title: "Every plan has you in it",
+      text: "Thank you for being you." }
+  ],
+
+  finale: {
+    title: "Malipayong Adlawng Natawhan, Kathlyn!",
+    text: "Happy 21st birthday. The distance is big, but we're closing it. See you in July 2027.",
+    sign: "With all my love, Fabri"
+  },
+
+  ending: {
+    title: "Happy Birthday,",
+    name: "Kathlyn",
+    text: "iloveyou",       // lowercase and joined, the way you two write it
+    finalLove: "I Love You",              // replaces "iloveyou" on the last screen only (after the video)
+    thanks: "Thank You For Existing"      // shown on the last screen, after the video
+  },
+
+  video: "birthday.mp4"   // optional; if the file is missing, the video slot stays hidden
+};
+/* ====================================================================================== */
+</script>
+<script src="characters.js"></script>
+<script src="sfx.js"></script>
+<script src="game.js"></script>
+<script>
+/* ---------- app: screens, Act 1, Act 3, finale, confetti ---------- */
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- background stars: 3 depth layers that drift and follow the finger/mouse (parallax) ---- */
+const LAYERS = [10, 22, 40].map(px => {            // px = how far the layer can shift (far -> near)
+  const el = document.createElement('div'); el.className = 'sl'; $('#sky').appendChild(el);
+  return { el, px };
+});
+const STAR_COLS = ['#ffffff', '#fff2c9', '#cfe0ff', '#ffd9e6'];
+for (let i = 0; i < 150; i++) {
+  const li = i % 3, s = document.createElement('i'); s.className = 'star';
+  const big = innerWidth < 700 ? 1.6 : 1;                      // phones: bigger stars (small screens hide tiny dots)
+  const z = ((li + 1) * 0.9 + Math.random() * 1.6) * big + 0.8, col = STAR_COLS[i % STAR_COLS.length];
+  s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--t:${1.6+Math.random()*3.4}s;--o:${Math.random()*4}s;width:${z}px;height:${z}px;background:${col};box-shadow:0 0 ${z*3}px ${col}`;
+  LAYERS[li].el.appendChild(s);
+}
+const aim = { x: 0, y: 0 }, pos = { x: 0, y: 0 };    // aim = where the finger is (-1..1), pos = smoothed
+function skyLoop(now) {
+  requestAnimationFrame(skyLoop);
+  if (reduce || current === 'act2') return;           // nothing to animate behind the game
+  const t = now / 1000;
+  pos.x += (aim.x + Math.sin(t * .15) * .35 - pos.x) * .05;     // slow idle drift even without touching
+  pos.y += (aim.y + Math.cos(t * .11) * .25 - pos.y) * .05;
+  for (const l of LAYERS) l.el.style.transform = `translate3d(${-pos.x * l.px}px,${-pos.y * l.px}px,0)`;
+}
+// a shooting star every few seconds
+function shoot() {
+  if (!reduce && current !== 'act2' && !document.hidden) {
+    const s = document.createElement('i'); s.className = 'shoot';
+    s.style.cssText = `left:${10 + Math.random() * 70}%;top:${Math.random() * 35}%`;
+    $('#sky').appendChild(s); setTimeout(() => s.remove(), 1400);
+  }
+  setTimeout(shoot, 5000 + Math.random() * 5000);
+}
+
+/* ---- confetti: a tiny particle system on a full-screen canvas ---- */
+const fx = $('#fx'), fctx = fx.getContext('2d');
+let particles = [], fxRaf = 0;
+function fxResize() {
+  const k = Math.min(devicePixelRatio || 1, 2);
+  fx.width = innerWidth * k; fx.height = innerHeight * k;
+  fctx.setTransform(k, 0, 0, k, 0, 0);              // draw in CSS pixels
+}
+addEventListener('resize', fxResize); fxResize();
+function spawn(x, y, n, power, size) {              // x, y in CSS pixels
+  if (reduce) return;
+  const cols = ['#ffd27a', '#ff5a6e', '#fff4e0', '#ffb347', '#ff8fa3'];
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2, s = (Math.random() * .6 + .4) * power;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * .4, life: 1, r: (Math.random() * 3 + 2) * (size || 1), c: cols[k % cols.length] });
+  }
+  if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
+}
+function fxTick() {
+  fctx.clearRect(0, 0, innerWidth, innerHeight);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += .12; p.life -= .012;
+    fctx.globalAlpha = Math.max(p.life, 0); fctx.fillStyle = p.c;
+    fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 7); fctx.fill();
+  }
+  fctx.globalAlpha = 1;
+  fxRaf = particles.length ? requestAnimationFrame(fxTick) : 0;
+  if (!fxRaf) fctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+function burstAt(el, n) { const r = el.getBoundingClientRect(); spawn(r.left + r.width / 2, r.top + r.height / 2, n || 24, 4); }
+function bigBurst() {
+  let n = 0; const t = setInterval(() => {
+    spawn(Math.random() * innerWidth, innerHeight * .35, 40, 6); Sfx.burst();
+    if (++n > 6) clearInterval(t);
+  }, 350);
+}
+
+/* ---- finger / mouse: moves the sky, leaves a sparkle trail, and (Act 3) pushes the stars ---- */
+let lastTrail = 0;
+addEventListener('pointermove', e => {
+  if (current === 'act2') return;                       // the game owns the touch screen
+  aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1;
+  if (e.timeStamp - lastTrail > 40) { lastTrail = e.timeStamp; spawn(e.clientX, e.clientY, 2, 1.8, .55); }
+  if (current === 'act3' && (e.pointerType === 'touch' || e.buttons)) pushStars(e.clientX, e.clientY);
+});
+addEventListener('pointerup', () => { if (current === 'act3') pushStars(-999, -999); });
+function pushStars(px, py) {                            // stars drift away from the finger, then spring back
+  const box = $('#sky3').getBoundingClientRect(), R = 120;
+  document.querySelectorAll('.star3').forEach(b => {
+    const cx = box.left + box.width * b._x / 100, cy = box.top + box.height * b._y / 100;   // home position (not the moved one)
+    const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy);
+    if (d < R && d > 0) {
+      const f = (1 - d / R) * 12;
+      b.style.transform = `translate(calc(-50% + ${dx / d * f}px), calc(-50% + ${dy / d * f}px))`; b.classList.add('near');
+    } else { b.style.transform = ''; b.classList.remove('near'); }
+  });
+}
+
+/* ---- card dialog (shared by all three acts) ---- */
+const card = $('#card'), nextBtn = $('#next');
+let onCardClose = null, lastFocus = null, openedAt = 0;
+function openCard(d, onClose) {
+  lastFocus = document.activeElement; onCardClose = onClose || null;
+  $('#cicon').textContent = d.icon || ''; $('#cicon').hidden = !d.icon;
+  $('#cbadge').hidden = !d.badge;
+  $('#kicker').textContent = d.kicker || '';
+  $('#ctitle').textContent = d.title || ''; $('#ctitle').hidden = !d.title;
+  $('#ctext').textContent = d.text;
+  card.classList.add('show'); openedAt = performance.now();
+  nextBtn.focus();
+}
+function closeCard() {
+  // ignore a click that lands right after opening (e.g. a held Space key from the game)
+  if (performance.now() - openedAt < 350) return;
+  card.classList.remove('show');
+  const cb = onCardClose; onCardClose = null;
+  if (lastFocus && document.contains(lastFocus) && lastFocus.offsetParent) lastFocus.focus({ preventScroll: true });
+  if (cb) cb();
+}
+nextBtn.onclick = () => { Sfx.next(); closeCard(); };
+addEventListener('keydown', e => {
+  if (!card.classList.contains('show')) return;
+  if (e.key === 'Escape') closeCard();
+  if (e.key === 'Tab') { e.preventDefault(); nextBtn.focus(); }   // keep focus inside the dialog
+});
+
+/* ---- background music: a calm track for the start and the end, the chiptune for the game (Acts 2-3) ---- */
+const muteBtn = $('#mute');
+const tracks = { calm: { el: $('#bgmCalm'), vol: 0.28 }, game: { el: $('#bgmGame'), vol: 0.35 } };
+const SCREEN_TRACK = { act1: 'calm', interlude: 'calm', ending: 'calm', act2: 'game', skip2: 'game', act3: 'game', finale: 'game' };
+let muted = false;
+const fades = {};
+function fadeTo(name, target, ms) {                       // smooth volume change; starts or pauses the audio as needed
+  const el = tracks[name].el; clearInterval(fades[name]);
+  if (target > 0 && el.paused) { el.volume = 0; const p = el.play(); if (p && p.catch) p.catch(() => {}); }   // allowed after a tap (Begin / Continue)
+  const from = el.volume, t0 = performance.now();
+  fades[name] = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    el.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if (k >= 1) { clearInterval(fades[name]); if (target === 0) el.pause(); }
+  }, 50);
+}
+function syncMusic(id) {
+  const want = SCREEN_TRACK[id];
+  muteBtn.hidden = !want; Sfx.enabled = !muted;
+  Object.keys(tracks).forEach(k => fadeTo(k, (k === want && !muted) ? tracks[k].vol : 0, k === want ? 900 : 600));
+}
+muteBtn.onclick = () => {
+  muted = !muted; muteBtn.classList.toggle('off', muted);
+  muteBtn.setAttribute('aria-label', muted ? 'Turn music on' : 'Turn music off');
+  syncMusic(current);
+};
+
+/* ---- screen manager ---- */
+let current = 'intro';
+const onEnter = { act1: enterAct1, interlude: enterInterlude, act2: enterAct2, skip2: enterSkip2, act3: enterAct3, finale: enterFinale, ending: enterEnding };
+const onLeave = { act2: leaveAct2, act3: leaveAct3, video: () => leaveVideo(), ending: () => { clearInterval(endTimer); if (stopDuo2) stopDuo2(); stopDuo2 = null; } };
+function show(id) {
+  if (onLeave[current]) onLeave[current]();
+  card.classList.remove('show'); onCardClose = null;
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
+  current = id;
+  syncMusic(id);
+  $('#vback').hidden = id !== 'video';          // the back button lives outside the screens so nothing covers it
+  scrollTo(0, 0);
+  if (onEnter[id]) onEnter[id]();
+  $('#' + id).focus({ preventScroll: true });       // screen readers start at the new screen
+}
+
+/* ---- a star polygon shared by lanterns and stars ---- */
+const STAR = "50,10 60,36.25 88.04,37.64 66.17,55.25 73.51,82.36 50,67 26.49,82.36 33.83,55.25 11.96,37.64 40,36.25";
+
+/* ---- ACT 1: lanterns ---- */
+let lit1 = 0;
+function enterAct1() {
+  const grid = $('#grid1'); grid.innerHTML = ''; lit1 = 0; updateAct1();
+  CONTENT.act1.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'lantern';
+    b.style.setProperty('--d', ((i * 0.37) % 2).toFixed(2) + 's');
+    b.setAttribute('aria-label', `Lantern ${i + 1}: ${d.title}`);
+    b.innerHTML = `<span class="string"></span><svg viewBox="0 0 100 120" aria-hidden="true">
+      <g class="tassel"><line x1="26" y1="82" x2="20" y2="110"/><line x1="50" y1="67" x2="50" y2="104"/><line x1="73" y1="82" x2="80" y2="110"/></g>
+      <polygon class="body" points="${STAR}"/><circle class="bulb" cx="50" cy="50" r="9"/>
+      <text x="50" y="54.5" text-anchor="middle">${i + 1}</text></svg>`;
+    b.onclick = () => {
+      const first = !b.classList.contains('lit');
+      Sfx.lantern(i);
+      if (first) { b.classList.add('lit'); lit1++; updateAct1(); burstAt(b); }
+      openCard(d, () => { if (first && lit1 === CONTENT.act1.length) setTimeout(() => show('interlude'), 450); });
+    };
+    grid.appendChild(b);
+  });
+}
+function updateAct1() {
+  const n = CONTENT.act1.length;
+  $('#count1').textContent = `Lantern ${lit1} / ${n}`;
+  $('#bar1').style.width = (lit1 / n * 100) + '%';
+}
+
+/* ---- interlude ---- */
+function enterInterlude() {
+  $('#ih').textContent = CONTENT.interlude.title;
+  $('#imsg').textContent = CONTENT.interlude.text;
+  setTimeout(() => { spawn(innerWidth / 2, innerHeight * .3, 50, 6); Sfx.burst(); }, 300);
+}
+
+/* ---- ACT 2: the game lives in game.js; this just wires it to the page ---- */
+const skipBtn = $('#skip');
+function enterAct2() {
+  document.body.classList.add('playing');
+  skipBtn.hidden = true;
+  Game.start({
+    canvas: $('#game'), stage: $('#stage'), pad: $('#pad'),
+    counter: $('#count2'), toast: $('#toast'),
+    items: CONTENT.act2,
+    onItem: (i, resume) => {
+      const d = CONTENT.act2[i];
+      Sfx.pickup(i);
+      openCard({ icon: d.emoji, badge: d.badge, kicker: d.emoji + ' ' + d.label, text: d.text }, resume);
+    },
+    onStall: () => { skipBtn.hidden = false; },
+    onGoal: () => Sfx.win(),
+    onWin: () => show('act3')
+  });
+}
+function leaveAct2() { Game.stop(); document.body.classList.remove('playing'); }
+skipBtn.onclick = () => show('skip2');
+
+function enterSkip2() {
+  $('#list2').innerHTML = '';
+  CONTENT.act2.forEach(d => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="em" aria-hidden="true"></span><div><b></b><p></p></div>';
+    li.querySelector('.em').textContent = d.emoji;
+    li.querySelector('b').textContent = d.label;
+    li.querySelector('p').textContent = d.text;
+    $('#list2').appendChild(li);
+  });
+}
+
+/* ---- ACT 3: stars + the two avatars ---- */
+// star positions inside the sky box, in % (a loose constellation)
+const STAR_POS = [[14, 62], [28, 26], [50, 12], [72, 26], [86, 62], [64, 80], [36, 80]];
+let lit3 = 0, allLit3 = false, duoRaf = 0;
+function enterAct3() {
+  const sky = $('#sky3'); sky.innerHTML = ''; lit3 = 0; allLit3 = false; updateAct3();
+  CONTENT.act3.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'star3';
+    b._x = STAR_POS[i][0]; b._y = STAR_POS[i][1];
+    b.style.left = b._x + '%'; b.style.top = b._y + '%';
+    b.style.setProperty('--d', ((i * 0.53) % 2.2).toFixed(2) + 's');
+    b.setAttribute('aria-label', `Star ${i + 1}: ${d.title}`);
+    b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon class="body" points="${STAR}"/>
+      <text x="50" y="57" text-anchor="middle">${i + 1}</text></svg>`;
+    b.onclick = () => {
+      const first = !b.classList.contains('lit');
+      Sfx.star(i);
+      if (first) { b.classList.add('lit'); lit3++; updateAct3(); burstAt(b, 18); }
+      openCard(d, () => {
+        if (first && lit3 === CONTENT.act3.length) { allLit3 = true; setTimeout(() => show('finale'), 900); }
+      });
+    };
+    sky.appendChild(b);
+  });
+  if (stopDuo3) stopDuo3();
+  stopDuo3 = runDuo($('#duo'), false, true);
+}
+function updateAct3() {
+  const n = CONTENT.act3.length;
+  $('#count3').textContent = `Star ${lit3} / ${n}`;
+  $('#bar3').style.width = (lit3 / n * 100) + '%';
+}
+// Draws Kathlyn and Fabri standing together on a canvas. hands=true: closer, hands joined, little hearts (last screen).
+// Returns a function that stops the animation.
+function runDuo(cv, hands, withHeart) {
+  const c = cv.getContext('2d'), t0 = performance.now(); let raf = 0, alive = true;
+  function frame(now) {
+    if (!alive) return;
+    const k = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    if (w && cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h);
+    const t = (now - t0) / 1000;
+    c.fillStyle = '#1c1f4f'; c.beginPath(); c.ellipse(w / 2, h + 50, w * 0.62, 74, 0, Math.PI, Math.PI * 2); c.fill();   // a soft hill to stand on
+    const scale = Math.min(1.25, (h - 20) / Characters.HEIGHT), feet = h - 14, half = (hands ? 22 : 40) * scale;
+    const kx = w / 2 - half, fx = w / 2 + half;
+    Characters.draw(c, 'kathlyn', kx, feet, { pose: 'idle', t, scale, facing: 1 });
+    Characters.draw(c, 'fabri', fx, feet, { pose: 'idle', t: t + 1.3, scale, facing: -1 });
+    if (hands) {                                              // inner hands meet in the middle (the sprites have no hand-holding pose)
+      const hy = feet - (29 - Math.sin(t * 2.4 + 1) * 0.8) * scale, a = kx + 18 * scale, b = fx - 18 * scale, mid = (a + b) / 2;
+      const skin1 = Characters.CONFIG.kathlyn.skin, skin2 = Characters.CONFIG.fabri.skin, o = Characters.CONFIG.kathlyn.outline;
+      c.lineCap = 'round';
+      [[a, skin1], [b, skin2]].forEach(([x, col]) => {
+        c.strokeStyle = o; c.lineWidth = 7 * scale + 2.4; c.beginPath(); c.moveTo(x, hy); c.lineTo(mid, hy); c.stroke();
+        c.strokeStyle = col; c.lineWidth = 6 * scale; c.beginPath(); c.moveTo(x, hy); c.lineTo(mid, hy); c.stroke();
+      });
+      c.beginPath(); c.ellipse(mid, hy, 5.4 * scale, 5 * scale, 0, 0, Math.PI * 2); c.fillStyle = skin1; c.fill(); c.lineWidth = 1.6; c.strokeStyle = o; c.stroke();
+      for (let i = 0; i < 4; i++) {                           // hearts floating up
+        const p = ((t * 0.28 + i * 0.25) % 1), x = w / 2 + Math.sin(i * 2.3 + t) * 26 * scale, y = feet - Characters.HEIGHT * scale - p * 40;
+        c.globalAlpha = Math.sin(p * Math.PI); drawHeart(c, x, y, 6 + i); c.globalAlpha = 1;
+      }
+    } else if (withHeart && allLit3) drawHeart(c, w / 2, feet - Characters.HEIGHT * scale - 6 - Math.sin(t * 3) * 3, 9);
+    raf = reduce ? 0 : requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return () => { alive = false; cancelAnimationFrame(raf); };
+}
+function drawHeart(c, x, y, r) {
+  c.fillStyle = '#ff6b8a'; c.beginPath(); c.moveTo(x, y + r);
+  c.bezierCurveTo(x - r * 1.6, y - r * 0.2, x - r * 0.7, y - r * 1.4, x, y - r * 0.5);
+  c.bezierCurveTo(x + r * 0.7, y - r * 1.4, x + r * 1.6, y - r * 0.2, x, y + r); c.fill();
+}
+let stopDuo3 = null, stopDuo2 = null;
+function leaveAct3() { if (stopDuo3) stopDuo3(); stopDuo3 = null; }
+
+/* ---- finale (+ optional video) ---- */
+// At page load we quietly ask the browser for the video's metadata. If the file exists,
+// videoOK becomes true and the finale button turns into "Continue"; if not, nothing changes.
+let videoOK = false;
+const videoParam = new URLSearchParams(location.search).get('video');           // testing: ?video=other.mp4 plays another file from this folder
+if (videoParam && /^[\w.-]+\.mp4$/.test(videoParam)) CONTENT.video = videoParam;
+if (CONTENT.video) {
+  const v = $('#vid');
+  v.addEventListener('loadedmetadata', () => { videoOK = true; }, { once: true });
+  v.addEventListener('error', () => { v.removeAttribute('src'); }, { once: true });
+  v.src = CONTENT.video;
+}
+function enterFinale() {
+  $('#fh').textContent = CONTENT.finale.title;
+  $('#fmsg').textContent = CONTENT.finale.text;
+  $('#fsign').textContent = CONTENT.finale.sign;
+  bigBurst();
+}
+let endTimer = 0;
+let watched = false;                                           // true once she has seen the whole video
+function enterEnding() {
+  const fin = watched || !videoOK;                               // final version: hands + thank-you (no gift)
+  $('#gift').hidden = fin; $('#duo2').hidden = !fin; $('#ethanks').hidden = !fin;
+  if (fin) { $('#ethanks').textContent = CONTENT.ending.thanks; if (stopDuo2) stopDuo2(); stopDuo2 = runDuo($('#duo2'), true); }
+  $('#eh').textContent = CONTENT.ending.title;
+  $('#en').textContent = CONTENT.ending.name;
+  $('#emsg').textContent = fin ? CONTENT.ending.finalLove : CONTENT.ending.text;
+  $('#emsg').classList.toggle('final', fin);
+  // confetti explodes right away, then a few more bursts while the words fade in
+  spawn(innerWidth / 2, innerHeight * .45, 90, 9); Sfx.burst();
+  setTimeout(() => { spawn(innerWidth * .25, innerHeight * .4, 50, 7); Sfx.burst(); }, 500);
+  setTimeout(() => { spawn(innerWidth * .75, innerHeight * .4, 50, 7); Sfx.burst(); }, 900);
+  setTimeout(bigBurst, 1500);
+  endTimer = setInterval(() => { spawn(Math.random() * innerWidth, innerHeight * (.2 + Math.random() * .3), 45, 6); Sfx.burst(); }, 3200);   // gentle fireworks keep going
+}
+function exitFull() {
+  try { if (document.fullscreenElement) document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+}
+function leaveVideo() { const v = $('#vid'); if (!v.paused) v.pause(); exitFull(); }
+const portraitPhone = () => matchMedia('(orientation: portrait)').matches && innerWidth < 700;
+function playVideo() {                                               // gift -> (turn the phone) -> video
+  show('video');
+  const v = $('#vid'); v.currentTime = 0;
+  const p = v.play(); if (p && p.catch) p.catch(() => {});
+  if (matchMedia('(pointer: coarse)').matches) {                     // phones: go fullscreen and try to lock landscape (not every browser allows it)
+    try {
+      if (v.requestFullscreen) v.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    } catch (_) {}
+  }
+}
+$('#gift').onclick = () => { Sfx.begin(); portraitPhone() ? show('rotate') : playVideo(); };
+$('#playVid').onclick = playVideo;
+matchMedia('(orientation: landscape)').addEventListener('change', e => { if (e.matches && current === 'rotate') playVideo(); });   // turned the phone: start by itself
+$('#vid').addEventListener('ended', () => { watched = true; exitFull(); show('ending'); });   // back to the last screen, now without the gift
+$('#vback').onclick = () => show('ending');
+
+/* ---- buttons ---- */
+$('#start').onclick = () => { Sfx.begin(); show('act1'); };
+$('#toAct2').onclick = () => { Sfx.next(); show('act2'); };
+$('#toAct3').onclick = () => { Sfx.next(); show('act3'); };
+$('#again').onclick = () => { Sfx.next(); show('ending'); };      // finale -> last screen (the gift there opens the video)
+
+/* ---- ?act=1|2|3|finale jumps straight to a screen (for testing) ---- */
+const jump = { '1': 'act1', '2': 'act2', '3': 'act3', interlude: 'interlude', skip: 'skip2', finale: 'finale', video: 'video', end: 'ending' }[new URLSearchParams(location.search).get('act')];
+requestAnimationFrame(skyLoop); setTimeout(shoot, 3000);     // start the living sky (after `current` exists)
+if (jump) show(jump);
+})();
+</script>
+</body>
+</html>

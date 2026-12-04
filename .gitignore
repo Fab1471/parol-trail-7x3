@@ -1,0 +1,5 @@
+# private working files: never publish
+Prompt*.md
+refs/
+birthday_fast.mp4
+*.wav
